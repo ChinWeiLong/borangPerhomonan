@@ -6,25 +6,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kamsis Application Form</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <style>
-    .bg-orange {
-      background-color: #fd7e14 !important;
-    }
-    .btn-orange {
-      background-color: #fd7e14;
-      border-color: #fd7e14;
-      color: #fff;
-    }
-    .btn-orange:hover, .btn-orange:active {
-      background-color: #e86b02 !important;
-      border-color: #dc6502 !important;
-      color: #fff !important;
-    }
-    .form-control:focus, .form-select:focus {
-      border-color: #fd7e14;
-      box-shadow: 0 0 0 0.25rem rgba(253, 126, 20, 0.25);
-    }
-  </style>
 </head>
 <body class="bg-light py-5">
 
