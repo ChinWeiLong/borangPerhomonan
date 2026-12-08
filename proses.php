@@ -132,4 +132,3 @@ if ($hasError) {
 // Redirect back to index.php with active mode
 header("Location: index.php?mode=" . urlencode($mode));
 exit();
-?>
