@@ -1,6 +1,5 @@
 <?php
 session_start();
-require_once __DIR__ . '/db.php';
 
 $mode   = $_POST['mode'] ?? 'session';
 $name   = trim($_POST['name'] ?? '');
@@ -33,29 +32,69 @@ if (empty($room)) {
     $hasError = true;
 }
 
-if (!$hasError) {
-    $data = [
-        'name'   => $name,
-        'matric' => $matric,
-        'phone'  => $phone,
-        'room'   => $room
-    ];
+$data = [
+    'name'   => $name,
+    'matric' => $matric,
+    'phone'  => $phone,
+    'room'   => $room
+];
 
+if ($hasError) {
+    $_SESSION['old_input'] = $data;
+} else {
     if ($mode === 'session') {
+        $isUpdate = isset($_SESSION['saved_session']);
         $_SESSION['saved_session'] = $data;
+        $_SESSION['success_msg'] = $isUpdate ? "Data updated in SESSION." : "Data inserted into SESSION.";
     } elseif ($mode === 'cookie') {
-        setcookie("cookie_data", json_encode($data), time() + (86400 * 7), "/");
+        $isUpdate = isset($_COOKIE['cookie_data']);
+        setcookie("cookie_data", json_encode($data), time() + 180, "/");
+        $_SESSION['success_msg'] = $isUpdate ? "Data updated in COOKIES." : "Data inserted into COOKIES.";
     } elseif ($mode === 'mysql') {
-        $stmt = $conn->prepare("INSERT INTO applications (full_name, matric_no, phone_no, room_type) VALUES (?, ?, ?, ?)");
-        $stmt->bind_param("ssss", $name, $matric, $phone, $room);
-        if (!$stmt->execute()) {
-            $_SESSION['db_error'] = "Database Error: " . $stmt->error;
+        $conn = new mysqli("localhost", "root", "");
+
+        if ($conn->connect_error) {
+            die("Connection failed: " . $conn->connect_error);
         }
-        $stmt->close();
+
+        $conn->query("CREATE DATABASE IF NOT EXISTS kamsis_db");
+        $conn->select_db("kamsis_db");
+
+        $conn->query("CREATE TABLE IF NOT EXISTS applications (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            full_name VARCHAR(100) NOT NULL,
+            matric_no VARCHAR(12) NOT NULL,
+            phone_no VARCHAR(20) NOT NULL,
+            room_type VARCHAR(50) NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )");
+
+        $check = $conn->query("SELECT id FROM applications LIMIT 1");
+        if ($check && $check->num_rows > 0) {
+            $row = $check->fetch_assoc();
+            $id = $row['id'];
+            $stmt = $conn->prepare("UPDATE applications SET full_name = ?, matric_no = ?, phone_no = ?, room_type = ? WHERE id = ?");
+            $stmt->bind_param("ssssi", $name, $matric, $phone, $room, $id);
+            if ($stmt->execute()) {
+                $_SESSION['success_msg'] = "Data updated in MYSQL.";
+            } else {
+                $_SESSION['db_error'] = "Database Error: " . $stmt->error;
+            }
+            $stmt->close();
+        } else {
+            $stmt = $conn->prepare("INSERT INTO applications (full_name, matric_no, phone_no, room_type) VALUES (?, ?, ?, ?)");
+            $stmt->bind_param("ssss", $name, $matric, $phone, $room);
+            if ($stmt->execute()) {
+                $_SESSION['success_msg'] = "Data inserted into MYSQL.";
+            } else {
+                $_SESSION['db_error'] = "Database Error: " . $stmt->error;
+            }
+            $stmt->close();
+        }
+        $conn->close();
     }
 }
 
-$conn->close();
 header("Location: index.php?mode=" . urlencode($mode));
 exit();
 ?>
