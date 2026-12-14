@@ -24,7 +24,6 @@
         <div class="card border-0 shadow-sm rounded-3">
           <div class="card-header bg-primary text-white text-center py-3 rounded-top-3 border-0">
             <h4 class="mb-0 fw-semibold">Kamsis Application Form</h4>
-            <small class="text-white-50">Viewing Data From: <?= strtoupper($mode) ?></small>
           </div>
 
           <div class="card-body p-4 bg-white rounded-bottom-3">

@@ -74,8 +74,8 @@ if ($hasError) {
     // 1. Save simultaneously in SESSION
     $_SESSION['saved_session'] = $data;
 
-    // 2. Save simultaneously in COOKIES (1 hour = 3600 seconds)
-    setcookie("cookie_data", json_encode($data), time() + 3600, "/");
+    // 2. Save simultaneously in COOKIES
+    setcookie("cookie_data", json_encode($data), time() + 180, "/");
 
     // 3. Save simultaneously in MYSQL
     $conn = new mysqli("localhost", "root", "");
