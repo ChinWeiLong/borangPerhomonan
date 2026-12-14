@@ -1,4 +1,5 @@
 <?php
+ob_start();
 session_start();
 
 // Get and clean POST form inputs
@@ -70,66 +71,58 @@ if ($hasError) {
     // Keep user inputs if validation fails
     $_SESSION['old_input'] = $data;
 } else {
-    // Save or update data based on storage mode
-    if ($mode === 'session') {
-        $isUpdate = isset($_SESSION['saved_session']);
-        $_SESSION['saved_session'] = $data;
-        $_SESSION['success_msg'] = $isUpdate ? "Data updated in SESSION." : "Data inserted into SESSION.";
-    } elseif ($mode === 'cookie') {
-        $isUpdate = isset($_COOKIE['cookie_data']);
-        // Set cookie expiration to 3 minutes (180 seconds)
-        setcookie("cookie_data", json_encode($data), time() + 180, "/");
-        $_SESSION['success_msg'] = $isUpdate ? "Data updated in COOKIES." : "Data inserted into COOKIES.";
-    } elseif ($mode === 'mysql') {
-        // Connect to MySQL and create database if not exists
-        $conn = new mysqli("localhost", "root", "");
+    // 1. Save simultaneously in SESSION
+    $_SESSION['saved_session'] = $data;
 
-        if ($conn->connect_error) {
-            die("Connection failed: " . $conn->connect_error);
-        }
+    // 2. Save simultaneously in COOKIES (1 hour = 3600 seconds)
+    setcookie("cookie_data", json_encode($data), time() + 3600, "/");
 
-        $conn->query("CREATE DATABASE IF NOT EXISTS kamsis_db");
-        $conn->select_db("kamsis_db");
-
-        $conn->query("CREATE TABLE IF NOT EXISTS applications (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            full_name VARCHAR(100) NOT NULL,
-            matric_no VARCHAR(12) NOT NULL,
-            ic_no VARCHAR(12) NOT NULL,
-            phone_no VARCHAR(20) NOT NULL,
-            email VARCHAR(100) NOT NULL,
-            room_type VARCHAR(50) NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )");
-
-        // Update existing record if found, otherwise insert new record
-        $check = $conn->query("SELECT id FROM applications LIMIT 1");
-        if ($check && $check->num_rows > 0) {
-            $row = $check->fetch_assoc();
-            $id = $row['id'];
-            $stmt = $conn->prepare("UPDATE applications SET full_name = ?, matric_no = ?, ic_no = ?, phone_no = ?, email = ?, room_type = ? WHERE id = ?");
-            $stmt->bind_param("ssssssi", $name, $matric, $ic, $phone, $email, $room, $id);
-            if ($stmt->execute()) {
-                $_SESSION['success_msg'] = "Data updated in MYSQL.";
-            } else {
-                $_SESSION['db_error'] = "Database Error: " . $stmt->error;
-            }
-            $stmt->close();
-        } else {
-            $stmt = $conn->prepare("INSERT INTO applications (full_name, matric_no, ic_no, phone_no, email, room_type) VALUES (?, ?, ?, ?, ?, ?)");
-            $stmt->bind_param("ssssss", $name, $matric, $ic, $phone, $email, $room);
-            if ($stmt->execute()) {
-                $_SESSION['success_msg'] = "Data inserted into MYSQL.";
-            } else {
-                $_SESSION['db_error'] = "Database Error: " . $stmt->error;
-            }
-            $stmt->close();
-        }
-        $conn->close();
+    // 3. Save simultaneously in MYSQL
+    $conn = new mysqli("localhost", "root", "");
+    if ($conn->connect_error) {
+        die("Connection failed: " . $conn->connect_error);
     }
+
+    $conn->query("CREATE DATABASE IF NOT EXISTS kamsis_db");
+    $conn->select_db("kamsis_db");
+
+    $conn->query("CREATE TABLE IF NOT EXISTS applications (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        full_name VARCHAR(100) NOT NULL,
+        matric_no VARCHAR(12) NOT NULL,
+        ic_no VARCHAR(12) NOT NULL,
+        phone_no VARCHAR(20) NOT NULL,
+        email VARCHAR(100) NOT NULL,
+        room_type VARCHAR(50) NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )");
+
+    $check = $conn->query("SELECT id FROM applications LIMIT 1");
+    if ($check && $check->num_rows > 0) {
+        $row = $check->fetch_assoc();
+        $id = $row['id'];
+        $stmt = $conn->prepare("UPDATE applications SET full_name = ?, matric_no = ?, ic_no = ?, phone_no = ?, email = ?, room_type = ? WHERE id = ?");
+        $stmt->bind_param("ssssssi", $name, $matric, $ic, $phone, $email, $room, $id);
+        if ($stmt->execute()) {
+            $_SESSION['success_msg'] = "Data saved simultaneously in SESSION, COOKIES & MYSQL.";
+        } else {
+            $_SESSION['db_error'] = "Database Error: " . $stmt->error;
+        }
+        $stmt->close();
+    } else {
+        $stmt = $conn->prepare("INSERT INTO applications (full_name, matric_no, ic_no, phone_no, email, room_type) VALUES (?, ?, ?, ?, ?, ?)");
+        $stmt->bind_param("ssssss", $name, $matric, $ic, $phone, $email, $room);
+        if ($stmt->execute()) {
+            $_SESSION['success_msg'] = "Data saved simultaneously in SESSION, COOKIES & MYSQL.";
+        } else {
+            $_SESSION['db_error'] = "Database Error: " . $stmt->error;
+        }
+        $stmt->close();
+    }
+    $conn->close();
 }
 
 // Redirect back to index.php with active mode
 header("Location: index.php?mode=" . urlencode($mode));
+ob_end_flush();
 exit();
-?>

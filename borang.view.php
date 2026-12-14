@@ -12,17 +12,19 @@
     <div class="row justify-content-center">
       <div class="col-12 col-sm-10 col-md-7 col-lg-5">
         
-        <!-- Storage mode switch buttons -->
-        <div class="btn-group w-100 mb-3 shadow-sm" role="group">
-          <a href="?mode=session" class="btn <?= $mode === 'session' ? 'btn-primary' : 'btn-outline-primary bg-white' ?> fw-medium">Session</a>
-          <a href="?mode=cookie" class="btn <?= $mode === 'cookie' ? 'btn-primary' : 'btn-outline-primary bg-white' ?> fw-medium">Cookies</a>
-          <a href="?mode=mysql" class="btn <?= $mode === 'mysql' ? 'btn-primary' : 'btn-outline-primary bg-white' ?> fw-medium">MySQL</a>
+        <!-- Storage mode switch buttons at top right -->
+        <div class="d-flex justify-content-end mb-3">
+          <div class="btn-group btn-group-sm shadow-sm" role="group">
+            <a href="?mode=session" class="btn <?= $mode === 'session' ? 'btn-primary' : 'btn-outline-primary bg-white' ?> fw-medium">Session</a>
+            <a href="?mode=cookie" class="btn <?= $mode === 'cookie' ? 'btn-primary' : 'btn-outline-primary bg-white' ?> fw-medium">Cookies</a>
+            <a href="?mode=mysql" class="btn <?= $mode === 'mysql' ? 'btn-primary' : 'btn-outline-primary bg-white' ?> fw-medium">MySQL</a>
+          </div>
         </div>
 
         <div class="card border-0 shadow-sm rounded-3">
           <div class="card-header bg-primary text-white text-center py-3 rounded-top-3 border-0">
             <h4 class="mb-0 fw-semibold">Kamsis Application Form</h4>
-            <small class="text-white-50">Active Storage: <?= strtoupper($mode) ?></small>
+            <small class="text-white-50">Viewing Data From: <?= strtoupper($mode) ?></small>
           </div>
 
           <div class="card-body p-4 bg-white rounded-bottom-3">
@@ -55,7 +57,7 @@
               <!-- Matric No -->
               <div class="mb-3">
                 <label class="form-label fw-medium">Matric No <span class="text-danger">*</span></label>
-                <input type="text" name="matric" value="<?= htmlspecialchars($formData['matric']) ?>" class="form-control <?= isset($_SESSION['error_matric']) ? 'is-invalid' : '' ?>" maxlength="12" placeholder="e.g. 18DIT25FXXXX">
+                <input type="text" name="matric" value="<?= htmlspecialchars($formData['matric']) ?>" class="form-control <?= isset($_SESSION['error_matric']) ? 'is-invalid' : '' ?>" maxlength="12" placeholder="e.g. 18DIT25F0001">
                 <?php if (isset($_SESSION['error_matric'])): ?>
                   <div class="invalid-feedback d-block"><?= $_SESSION['error_matric']; unset($_SESSION['error_matric']); ?></div>
                 <?php endif; ?>
@@ -101,22 +103,8 @@
                 <?php endif; ?>
               </div>
 
-              <button type="submit" class="btn btn-primary w-100 py-2 fw-medium">Save to <?= strtoupper($mode) ?></button>
+              <button type="submit" class="btn btn-primary w-100 py-2 fw-medium">Submit</button>
             </form>
-
-            <!-- Output box showing saved data -->
-            <?php if ($savedData): ?>
-              <div class="alert <?= $mode === 'session' ? 'alert-success' : ($mode === 'cookie' ? 'alert-info' : 'alert-warning') ?> mt-4 mb-0 border-0 shadow-sm">
-                <h6 class="alert-heading fw-bold mb-2">Saved in <?= strtoupper($mode) ?></h6>
-                <hr class="my-2">
-                <p class="mb-1 small"><strong>Name:</strong> <?= htmlspecialchars($savedData['name']) ?></p>
-                <p class="mb-1 small"><strong>Matric No:</strong> <?= htmlspecialchars($savedData['matric']) ?></p>
-                <p class="mb-1 small"><strong>IC Number:</strong> <?= htmlspecialchars($savedData['ic']) ?></p>
-                <p class="mb-1 small"><strong>Phone Number:</strong> <?= htmlspecialchars($savedData['phone']) ?></p>
-                <p class="mb-1 small"><strong>Email:</strong> <?= htmlspecialchars($savedData['email']) ?></p>
-                <p class="mb-0 small"><strong>Room Type:</strong> <?= htmlspecialchars($savedData['room']) ?></p>
-              </div>
-            <?php endif; ?>
 
           </div>
         </div>

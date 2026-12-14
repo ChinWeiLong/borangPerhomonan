@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-// Get active storage mode from URL
+// Get active storage mode from URL to load data
 $mode = $_GET['mode'] ?? 'session';
 if (!in_array($mode, ['session', 'cookie', 'mysql'])) {
     $mode = 'session';
@@ -9,7 +9,7 @@ if (!in_array($mode, ['session', 'cookie', 'mysql'])) {
 
 $savedData = null;
 
-// Retrieve saved data based on active mode
+// Retrieve saved data based on selected top-right button
 if ($mode === 'session') {
     if (isset($_SESSION['saved_session'])) {
         $savedData = $_SESSION['saved_session'];
@@ -22,7 +22,6 @@ if ($mode === 'session') {
         }
     }
 } elseif ($mode === 'mysql') {
-    // Connect to MySQL and initialize database
     $conn = new mysqli("localhost", "root", "");
     if ($conn->connect_error) {
         die("Connection failed: " . $conn->connect_error);
@@ -40,7 +39,6 @@ if ($mode === 'session') {
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )");
 
-    // Fetch the single existing record
     $result = $conn->query("SELECT * FROM applications LIMIT 1");
     if ($result && $result->num_rows > 0) {
         $row = $result->fetch_assoc();
